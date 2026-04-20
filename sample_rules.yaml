@@ -1,0 +1,43 @@
+groups:
+  - name: api
+    rules:
+      - alert: APIHigh5xxCritical
+        expr: rate(http_requests_total{status=~"5.."}[1m]) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: API 5xx error rate is high
+      - alert: APIHigh5xxWarning
+        expr: rate(http_requests_total{status=~"5.."}[1m]) > 0.05
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: API 5xx warning
+          description: 5xx elevated for API traffic.
+          runbook_url: https://example.com/runbooks/api-5xx
+
+  - name: infrastructure
+    rules:
+      - alert: NodeExporterDown
+        expr: up{instance="node-1"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: sre
+        annotations:
+          summary: Node exporter down
+          description: Node exporter target is down.
+          runbook_url: https://example.com/runbooks/node-exporter-down
+
+      - alert: NodeExporterDown
+        expr: up{job="node-exporter"} == 0
+        for: 5m
+        labels:
+          severity: critical
+          team: sre
+        annotations:
+          summary: Node exporter down
+          description: A node exporter target is down.
+          runbook_url: https://example.com/runbooks/node-exporter-down
